@@ -37,6 +37,8 @@ library_flask/
     └── js/main.js
 ```
 
+📊 **Database schema:** See [`ER_DIAGRAM.md`](./ER_DIAGRAM.md) for the full entity relationship diagram.
+
 ---
 
 ## ⚙️ Setup Instructions
