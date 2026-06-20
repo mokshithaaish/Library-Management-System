@@ -1,6 +1,11 @@
 # 🌿 GreenLeaf Library — Flask Edition
 
-A full-stack Library Book Issuance & Fine Management System, rebuilt with **Flask + HTML/CSS** for complete design control, backed by **MySQL**.
+A full-stack Library Book Issuance & Fine Management System, built with **Flask + HTML/CSS** for complete design control, backed by **MySQL**.
+
+**Built by:** Deva Priya K S & Duvur Mokshitha Aishwarya
+
+🔗 **Live Demo:** [greenleaf-library.onrender.com](https://greenleaf-library.onrender.com)
+*(Free-tier hosting — the first load after inactivity may take ~30-60 seconds to wake up.)*
 
 ---
 
@@ -140,3 +145,13 @@ Default: ₹2/day overdue, 14-day loan period. Change in MySQL:
 ```sql
 UPDATE fine_config SET fine_per_day = 5.00, max_borrow_days = 7;
 ```
+
+---
+
+## 👥 Contributors
+
+| Name |
+|------|
+| Deva Priya K S |
+| Duvur Mokshitha Aishwarya |
+
