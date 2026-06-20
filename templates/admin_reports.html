@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Reports · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'reports' %}
+  {% include "_admin_sidebar.html" %}
+
+  <main class="main">
+    <div class="page-eyebrow">Admin Console</div>
+    <h1 class="page-title">Reports</h1>
+    <p class="page-sub">Transaction history and library-wide analytics.</p>
+
+    <div class="tabs" data-tab-group="rep">
+      <div class="tab-link active" data-tab="txn" onclick="switchTab('rep','txn')">Transactions</div>
+      <div class="tab-link" data-tab="overdue" onclick="switchTab('rep','overdue')">Overdue</div>
+      <div class="tab-link" data-tab="stats" onclick="switchTab('rep','stats')">Statistics</div>
+    </div>
+
+    <div data-panel-group="rep">
+      <div class="tab-panel active" data-tab="txn">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <input type="text" id="txnSearch" placeholder="Search student or book..." onkeyup="filterTxnTable()" style="padding:9px 13px; border:1px solid var(--line); border-radius:6px; font-family:var(--serif-body); width:260px;">
+            <a href="{{ url_for('admin_reports_export') }}" class="btn btn-secondary btn-small">⬇ Export CSV</a>
+          </div>
+          {% if transactions %}
+          <div class="table-wrap">
+            <table class="data-table" id="txnTable">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for t in transactions %}
+                <tr>
+                  <td class="mono">{{ t.roll_number }}</td>
+                  <td>{{ t.full_name }}</td>
+                  <td>{{ t.title }}</td>
+                  <td class="mono">{{ t.issued_date }}</td>
+                  <td class="mono">{{ t.due_date }}</td>
+                  <td class="mono">{{ t.returned_date or '—' }}</td>
+                  <td>₹{{ "%.2f"|format(t.fine_amount or 0) }}</td>
+                  <td><span class="badge badge-{{ t.status }}">{{ t.status }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state"><div class="ee-icon">📭</div><p>No transactions yet.</p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab="overdue">
+        <div class="panel">
+          {% if overdue %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Phone</th><th>Book</th><th>Due Date</th><th>Days Late</th><th>Fine</th></tr></thead>
+              <tbody>
+                {% for o in overdue %}
+                <tr>
+                  <td class="mono">{{ o.roll_number }}</td>
+                  <td>{{ o.full_name }}</td>
+                  <td class="mono">{{ o.phone or '—' }}</td>
+                  <td>{{ o.title }}</td>
+                  <td class="mono">{{ o.due_date }}</td>
+                  <td>{{ o.overdue_days }}</td>
+                  <td>₹{{ "%.2f"|format(o.current_fine) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% set total_overdue_fine = overdue | sum(attribute='current_fine') %}
+          <div class="alert alert-error" style="margin-top:18px;">Total outstanding: <strong>₹{{ "%.2f"|format(total_overdue_fine) }}</strong> across {{ overdue|length }} book(s)</div>
+          {% else %}
+          <div class="empty-state"><div class="ee-icon">🎉</div><p>No overdue books!</p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab="stats">
+        <div class="stat-grid" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px;">
+          <div class="stat-card"><div class="stat-num">{{ stats.active_students }}</div><div class="stat-label">Students</div></div>
+          <div class="stat-card sage"><div class="stat-num">{{ stats.total_books }}</div><div class="stat-label">Book Titles</div></div>
+          <div class="stat-card"><div class="stat-num">{{ stats.total_copies }}</div><div class="stat-label">Total Copies</div></div>
+          <div class="stat-card gold"><div class="stat-num">{{ stats.active_issues }}</div><div class="stat-label">Issued</div></div>
+          <div class="stat-card brick"><div class="stat-num">{{ stats.overdue_count }}</div><div class="stat-label">Overdue</div></div>
+          <div class="stat-card gold"><div class="stat-num">₹{{ "%.0f"|format(stats.pending_fines) }}</div><div class="stat-label">Pending Fines</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><img src="{{ url_for('static', filename='images/icons/icon-bookshelf.png') }}" class="panel-icon-img" alt=""> Books by Genre</div>
+          {% for genre, count in genre_totals.items() %}
+          <div class="bar-row">
+            <div class="bar-label">{{ genre }}</div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{ (count / max_genre * 100)|round }}%;"></div></div>
+            <div class="bar-value">{{ count }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function filterTxnTable() {
+  const q = document.getElementById('txnSearch').value.toLowerCase();
+  document.querySelectorAll('#txnTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

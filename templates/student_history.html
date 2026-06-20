@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My History · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'history' %}
+  {% include "_student_sidebar.html" %}
+
+  <main class="main">
+    <div class="portal-tag"><img src="{{ url_for('static', filename='images/icons/icon-graduate.png') }}" class="portal-tag-icon" alt=""> Student Portal</div>
+    <h1 class="page-title">My Borrowing History</h1>
+    <p class="page-sub">All your past and current transactions.</p>
+
+    <div class="panel">
+      {% if history %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Book</th><th>Author</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for h in history %}
+            <tr>
+              <td>{{ h.title }}</td>
+              <td>{{ h.author or '—' }}</td>
+              <td class="mono">{{ h.issued_date }}</td>
+              <td class="mono">{{ h.due_date }}</td>
+              <td class="mono">{{ h.returned_date or '—' }}</td>
+              <td>₹{{ "%.2f"|format(h.fine_amount or 0) }}</td>
+              <td><span class="badge badge-{{ h.status }}">{{ h.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-grid" style="grid-template-columns: repeat(2,1fr); margin-top:20px;">
+        <div class="stat-card">
+          <div class="stat-num">₹{{ "%.2f"|format(total_fine) }}</div>
+          <div class="stat-label">Total Fines Incurred</div>
+        </div>
+        <div class="stat-card brick">
+          <div class="stat-num">₹{{ "%.2f"|format(unpaid_fine) }}</div>
+          <div class="stat-label">Unpaid Fines</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ee-icon">📭</div><p>No borrowing history yet.</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

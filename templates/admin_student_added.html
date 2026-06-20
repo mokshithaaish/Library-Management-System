@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Student Added · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'students' %}
+  {% include "_admin_sidebar.html" %}
+
+  <main class="main">
+    <div class="page-eyebrow">Admin Console</div>
+    <h1 class="page-title">Student Added Successfully</h1>
+    <p class="page-sub">Share these login details with {{ full_name.split(' ')[0] }} — they'll need them to sign in.</p>
+
+    <div class="panel" style="max-width:520px;">
+      <div class="cred-card">
+        <div class="cred-row">
+          <div class="cred-label">Student Name</div>
+          <div class="cred-value">{{ full_name }}</div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-label">Roll Number (Username)</div>
+          <div class="cred-value mono" id="credRoll">{{ roll_number }}</div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-label">Initial Password</div>
+          <div class="cred-value mono" id="credPassword">{{ password }}</div>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:18px;">
+        💡 The password is the same as the roll number. The student can change it anytime from <strong>My Profile</strong> after logging in.
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button class="btn btn-secondary" onclick="copyCreds()" id="copyBtn">📋 Copy Credentials</button>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-primary">Done → Back to Students</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+.cred-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 18px;
+}
+.cred-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cred-row:last-child { border-bottom: none; }
+.cred-label { font-size: 0.82rem; color: var(--ink-soft); }
+.cred-value { font-size: 1.05rem; font-weight: 700; color: var(--forest-deep); }
+</style>
+
+<script>
+function copyCreds() {
+  const roll = document.getElementById('credRoll').textContent;
+  const pass = document.getElementById('credPassword').textContent;
+  const text = `Roll Number: ${roll}\nPassword: ${pass}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  });
+}
+</script>
+{% endblock %}

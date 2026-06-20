@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Issue / Return · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'issue_return' %}
+  {% include "_admin_sidebar.html" %}
+
+  <main class="main">
+    <div class="page-eyebrow">Admin Console</div>
+    <h1 class="page-title">Issue / Return</h1>
+    <p class="page-sub">Manage book lending across the library.</p>
+
+    <div class="tabs" data-tab-group="ir">
+      <div class="tab-link active" data-tab="issue" onclick="switchTab('ir','issue')">Issue Book</div>
+      <div class="tab-link" data-tab="return" onclick="switchTab('ir','return')">Return Book</div>
+      <div class="tab-link" data-tab="active" onclick="switchTab('ir','active')">Active Issues</div>
+    </div>
+
+    <div data-panel-group="ir">
+      <div class="tab-panel active" data-tab="issue">
+        <div class="panel" style="max-width:540px;">
+          <div class="alert alert-info">Loan period: <strong>{{ cfg.max_borrow_days }} days</strong> · Fine rate: <strong>₹{{ cfg.fine_per_day }}/day</strong></div>
+
+          {% if students and books %}
+          <form method="POST" action="{{ url_for('admin_issue_book') }}">
+            <div class="field">
+              <label>Student</label>
+              <select name="student_id" required>
+                {% for s in students %}
+                <option value="{{ s.student_id }}">{{ s.roll_number }} — {{ s.full_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Book</label>
+              <select name="book_id" required>
+                {% for b in books %}
+                <option value="{{ b.book_id }}">{{ b.title }} (x{{ b.available_copies }} left)</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="alert alert-success">📅 Due date will be: <strong>{{ due_preview }}</strong></div>
+            <button type="submit" class="btn btn-primary">📤 Issue Book</button>
+          </form>
+          {% else %}
+            <div class="empty-state"><div class="ee-icon">📭</div><p>{% if not students %}No students registered.{% else %}No books available to issue.{% endif %}</p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab="return">
+        <div class="panel" style="max-width:600px;">
+          {% if active_issues %}
+            {% for t in active_issues %}
+            <div class="catalog-card" style="{{ 'border-left-color: var(--brick);' if t.overdue_days > 0 }}">
+              <div class="cc-main">
+                <div class="cc-title">{{ t.title }}</div>
+                <div class="cc-meta">{{ t.full_name }} ({{ t.roll_number }}) · Due {{ t.due_date }}</div>
+                {% if t.overdue_days > 0 %}
+                  <div style="color:var(--brick); font-size:0.8rem; margin-top:4px;">⚠ {{ t.overdue_days }} day(s) overdue · Est. fine ₹{{ "%.2f"|format(t.overdue_days * cfg.fine_per_day) }}</div>
+                {% endif %}
+              </div>
+              <form method="POST" action="{{ url_for('admin_return_book', transaction_id=t.transaction_id) }}">
+                <button type="submit" class="btn btn-primary btn-small">📥 Return</button>
+              </form>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state"><div class="ee-icon">📭</div><p>No active issues to return.</p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab="active">
+        <div class="panel">
+          {% if active_issues %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for t in active_issues %}
+                <tr>
+                  <td class="mono">{{ t.roll_number }}</td>
+                  <td>{{ t.full_name }}</td>
+                  <td>{{ t.title }}</td>
+                  <td class="mono">{{ t.issued_date }}</td>
+                  <td class="mono">{{ t.due_date }}</td>
+                  <td><span class="badge badge-{{ t.status }}">{{ t.status }}{% if t.overdue_days > 0 %} ({{ t.overdue_days }}d){% endif %}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state"><div class="ee-icon">📭</div><p>No active issues.</p></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

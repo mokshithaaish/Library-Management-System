@@ -1,0 +1,30 @@
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <img src="{{ url_for('static', filename='images/logo-circle-mark-transparent.png') }}" alt="GreenLeaf Library" class="brand-mark">
+    <div class="name">GreenLeaf<br>Library</div>
+    <div class="tagline">Admin Console</div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item {{ 'active' if active_page == 'dashboard' }}">
+      <img src="{{ url_for('static', filename='images/icons/icon-reading.png') }}" class="nav-icon-img" alt=""> Dashboard
+    </a>
+    <a href="{{ url_for('admin_students') }}" class="nav-item {{ 'active' if active_page == 'students' }}">
+      <img src="{{ url_for('static', filename='images/icons/icon-graduate.png') }}" class="nav-icon-img" alt=""> Students
+    </a>
+    <a href="{{ url_for('admin_books') }}" class="nav-item {{ 'active' if active_page == 'books' }}">
+      <img src="{{ url_for('static', filename='images/icons/icon-books-stack.png') }}" class="nav-icon-img" alt=""> Books
+    </a>
+    <a href="{{ url_for('admin_issue_return') }}" class="nav-item {{ 'active' if active_page == 'issue_return' }}">
+      <img src="{{ url_for('static', filename='images/icons/icon-cycle.png') }}" class="nav-icon-img" alt=""> Issue / Return
+    </a>
+    <a href="{{ url_for('admin_reports') }}" class="nav-item {{ 'active' if active_page == 'reports' }}">
+      <img src="{{ url_for('static', filename='images/icons/icon-bookshelf.png') }}" class="nav-icon-img" alt=""> Reports
+    </a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="who">Signed in as</div>
+    <div class="who-name">{{ session.full_name }}</div>
+    <a href="{{ url_for('logout') }}" class="btn-signout">Sign Out</a>
+  </div>
+</div>
+

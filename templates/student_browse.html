@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Browse Books · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'browse' %}
+  {% include "_student_sidebar.html" %}
+
+  <main class="main">
+    <div class="portal-tag"><img src="{{ url_for('static', filename='images/icons/icon-graduate.png') }}" class="portal-tag-icon" alt=""> Student Portal</div>
+    <h1 class="page-title">Browse Books</h1>
+    <p class="page-sub">Explore the full library catalogue.</p>
+
+    <form method="GET" action="{{ url_for('student_browse') }}" class="filters-bar">
+      <div class="search-box field">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by title, author, or genre...">
+      </div>
+      <div class="field">
+        <select name="genre" onchange="this.form.submit()">
+          <option value="All" {{ 'selected' if genre_filter == 'All' }}>All Genres</option>
+          {% for g in genres %}
+          <option value="{{ g }}" {{ 'selected' if genre_filter == g }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+
+    <p style="font-size:0.84rem; color:var(--ink-soft); margin-bottom:14px;">Showing {{ books|length }} book(s)</p>
+
+    <div class="panel">
+      {% if books %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Title</th><th>Author</th><th>Publisher</th><th>Genre</th><th>Available</th></tr></thead>
+          <tbody>
+            {% for b in books %}
+            <tr>
+              <td><strong>{{ b.title }}</strong></td>
+              <td>{{ b.author or '—' }}</td>
+              <td>{{ b.publisher or '—' }}</td>
+              <td>{{ b.genre or '—' }}</td>
+              <td class="mono">{{ b.available_copies }} / {{ b.total_copies }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ee-icon">🔍</div><p>No books match your search.</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

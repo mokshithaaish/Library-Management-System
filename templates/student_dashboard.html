@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'dashboard' %}
+  {% include "_student_sidebar.html" %}
+
+  <main class="main">
+    <div class="portal-tag"><img src="{{ url_for('static', filename='images/icons/icon-graduate.png') }}" class="portal-tag-icon" alt=""> Student Portal</div>
+    <h1 class="page-title">Hello, {{ student.full_name.split(' ')[0] }} 👋</h1>
+    <p class="page-sub">Roll No: <span class="mono">{{ student.roll_number }}</span> · {{ student.department or '—' }}</p>
+
+    <div class="stat-grid" style="grid-template-columns: repeat(4,1fr);">
+      <div class="stat-card">
+        <div class="stat-num">{{ history|length }}</div>
+        <div class="stat-label">Total Borrowed</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num">{{ active|length }}</div>
+        <div class="stat-label">Currently Issued</div>
+      </div>
+      <div class="stat-card brick">
+        <div class="stat-num">{{ overdue|length }}</div>
+        <div class="stat-label">Overdue</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num">₹{{ "%.0f"|format(pending_fine) }}</div>
+        <div class="stat-label">Pending Fines</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><img src="{{ url_for('static', filename='images/icons/icon-bookshelf.png') }}" class="panel-icon-img" alt=""> Currently Borrowed Books</div>
+      {% if active %}
+        {% for h in active %}
+        <div class="catalog-card" style="{{ 'border-left-color: var(--brick);' if h.status == 'overdue' }}">
+          <div class="cc-main">
+            <div class="cc-title">{{ h.title }}</div>
+            <div class="cc-meta">by {{ h.author or 'Unknown' }} · Due <span class="mono">{{ h.due_date }}</span></div>
+          </div>
+          <span class="badge badge-{{ h.status }}">{{ h.status }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><div class="ee-icon">📖</div><p>You have no books currently issued.</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

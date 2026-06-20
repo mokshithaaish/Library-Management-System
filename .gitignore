@@ -1,0 +1,22 @@
+# Environment variables (contains your real DB password — never commit this)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+*.log
+instance/

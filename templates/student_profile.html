@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Profile · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'profile' %}
+  {% include "_student_sidebar.html" %}
+
+  <main class="main">
+    <div class="portal-tag"><img src="{{ url_for('static', filename='images/icons/icon-graduate.png') }}" class="portal-tag-icon" alt=""> Student Portal</div>
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-sub">View your details and update your password.</p>
+
+    <div class="panel-grid-2">
+      <div class="panel">
+        <div class="panel-title">Account Details</div>
+        <div class="detail-row"><span class="dr-label">Name</span><span class="dr-value">{{ student.full_name }}</span></div>
+        <div class="detail-row"><span class="dr-label">Roll No</span><span class="dr-value mono">{{ student.roll_number }}</span></div>
+        <div class="detail-row"><span class="dr-label">Department</span><span class="dr-value">{{ student.department or '—' }}</span></div>
+        <div class="detail-row"><span class="dr-label">Email</span><span class="dr-value">{{ student.email or '—' }}</span></div>
+        <div class="detail-row"><span class="dr-label">Phone</span><span class="dr-value">{{ student.phone or '—' }}</span></div>
+        <div class="detail-row"><span class="dr-label">Year</span><span class="dr-value">{{ student.year_of_study or '—' }}</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🔒 Change Password</div>
+        <form method="POST" action="{{ url_for('student_profile') }}">
+          <div class="field">
+            <label>Current Password</label>
+            <input type="password" name="current_password" required>
+          </div>
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" name="new_password" required>
+          </div>
+          <div class="field">
+            <label>Confirm New Password</label>
+            <input type="password" name="confirm_password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

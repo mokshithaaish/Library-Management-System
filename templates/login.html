@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sign In · GreenLeaf Library{% endblock %}
+
+{% block body %}
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="{{ url_for('static', filename='images/logo-full-lockup.png') }}" alt="GreenLeaf Library" class="login-logo-img">
+    </div>
+
+    <div class="login-toggle">
+      <a class="tab-link-toggle active" data-target="admin-panel" onclick="toggleLogin('admin', this)">Administrator</a>
+      <a class="tab-link-toggle" data-target="student-panel" onclick="toggleLogin('student', this)">Student</a>
+    </div>
+
+    <div id="admin-panel" class="login-form-box">
+      <h3>Administrator Login</h3>
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="login_type" value="admin">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Enter username" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In →</button>
+      </form>
+    </div>
+
+    <div id="student-panel" class="login-form-box" style="display:none;">
+      <h3>Student Login</h3>
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="login_type" value="student">
+        <div class="field">
+          <label>Roll Number</label>
+          <input type="text" name="roll_number" placeholder="e.g. CS001" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.tab-link-toggle { flex:1; text-align:center; padding:9px; border-radius:6px; font-size:0.86rem; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+.tab-link-toggle.active { background: var(--forest); color: #fff; }
+</style>
+
+<script>
+function toggleLogin(type, el) {
+  document.querySelectorAll('.tab-link-toggle').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('admin-panel').style.display = type === 'admin' ? 'block' : 'none';
+  document.getElementById('student-panel').style.display = type === 'student' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

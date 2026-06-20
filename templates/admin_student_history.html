@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} · History{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  {% set active_page = 'students' %}
+  {% include "_admin_sidebar.html" %}
+
+  <main class="main">
+    <div class="page-eyebrow">Admin Console</div>
+    <h1 class="page-title">{{ student.full_name }}'s History</h1>
+    <p class="page-sub">Roll No: <span class="mono">{{ student.roll_number }}</span> · {{ student.department or '—' }}</p>
+
+    <a href="{{ url_for('admin_students') }}" class="btn btn-secondary btn-small" style="margin-bottom:20px; display:inline-block;">← Back to Students</a>
+
+    <div class="panel">
+      {% if history %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Book</th><th>Author</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for h in history %}
+            <tr>
+              <td>{{ h.title }}</td>
+              <td>{{ h.author or '—' }}</td>
+              <td class="mono">{{ h.issued_date }}</td>
+              <td class="mono">{{ h.due_date }}</td>
+              <td class="mono">{{ h.returned_date or '—' }}</td>
+              <td>₹{{ "%.2f"|format(h.fine_amount or 0) }}</td>
+              <td><span class="badge badge-{{ h.status }}">{{ h.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% set total_fine = history | sum(attribute='fine_amount') %}
+      <div class="alert alert-info" style="margin-top:18px;">Total fines across all transactions: <strong>₹{{ "%.2f"|format(total_fine or 0) }}</strong></div>
+      {% else %}
+      <div class="empty-state"><div class="ee-icon">📭</div><p>No borrowing history for this student.</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
